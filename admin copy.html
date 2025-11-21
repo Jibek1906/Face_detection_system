@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition - Professional Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+       
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2d3748;
+        }
+       
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1.25rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+       
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+       
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+       
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.5rem 1.25rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-radius: 24px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+       
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+       
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+       
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+       
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+       
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            color: #64748b;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+       
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+       
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+       
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: none;
+        }
+       
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+       
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+       
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+       
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+       
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+        }
+       
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+        }
+       
+        .stat-card.blue { --gradient-start: #3b82f6; --gradient-end: #8b5cf6; }
+        .stat-card.green { --gradient-start: #10b981; --gradient-end: #059669; }
+        .stat-card.purple { --gradient-start: #8b5cf6; --gradient-end: #6366f1; }
+        .stat-card.orange { --gradient-start: #f59e0b; --gradient-end: #ef4444; }
+       
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+       
+        .stat-label {
+            color: #64748b;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .period-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .period-selector label {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .period-selector input,
+        .period-selector select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            background: white;
+            color: #1e293b;
+            transition: all 0.2s;
+        }
+
+        .period-selector input:focus,
+        .period-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-apply {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .calendar-day.has-visits {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .calendar-day-number {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .calendar-day-count {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            opacity: 0.8;
+        }
+
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .calendar-header-day {
+            text-align: center;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+       
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            color: #64748b;
+        }
+       
+        .filter-btn:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+       
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+       
+        .filter-badge {
+            background: rgba(0,0,0,0.1);
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+            font-size: 0.8125rem;
+            font-weight: 700;
+        }
+       
+        .filter-btn.active .filter-badge {
+            background: rgba(255,255,255,0.25);
+        }
+       
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0.5rem;
+        }
+       
+        th {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 700;
+            color: #475569;
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+       
+        th:first-child { border-radius: 12px 0 0 12px; }
+        th:last-child { border-radius: 0 12px 12px 0; }
+       
+        td {
+            padding: 1.25rem 1.5rem;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9375rem;
+        }
+       
+        tr:hover td {
+            background: #f8fafc;
+        }
+       
+        td:first-child {
+            border-left: 1px solid #f1f5f9;
+            border-radius: 12px 0 0 12px;
+        }
+       
+        td:last-child {
+            border-right: 1px solid #f1f5f9;
+            border-radius: 0 12px 12px 0;
+        }
+       
+        .photo {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid #f1f5f9;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+       
+        .photo-placeholder {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #64748b;
+        }
+       
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 1rem;
+            border-radius: 12px;
+            font-size: 0.8125rem;
+            font-weight: 700;
+        }
+       
+        .badge.new {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+       
+        .badge.known {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(100, 116, 139, 0.3);
+        }
+       
+        .badge.employee {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+       
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+       
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+       
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+       
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+       
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+       
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8125rem;
+        }
+       
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+       
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #94a3b8;
+        }
+       
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+       
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+       
+        .spinner {
+            border: 4px solid #f1f5f9;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+       
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 1000px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .visit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .visit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .visit-item:hover {
+            background: #f1f5f9;
+        }
+
+        .visit-date {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .visit-time {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .visit-duration {
+            padding: 0.375rem 0.875rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.8125rem;
+            font-weight: 700;
+        }
+
+        #camera-video {
+            width: 100%;
+            max-width: 800px;
+            border-radius: 16px;
+            background: #000;
+            display: block;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+           
+            .nav-tabs {
+                grid-template-columns: 1fr;
+            }
+           
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .period-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🎯 Face Recognition Admin</h1>
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                LIVE
+            </div>
+        </div>
+    </div>
+   
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('analytics')">
+                📊 Аналитика
+            </button>
+            <button class="nav-tab" onclick="switchTab('clients')">
+                👤 Клиенты
+            </button>
+            <button class="nav-tab" onclick="switchTab('calendar')">
+                📅 Календарь
+            </button>
+            <button class="nav-tab" onclick="switchTab('camera')">
+                📹 Камера
+            </button>
+        </div>
+
+        <div id="section-analytics" class="section active">
+            <h2 class="section-title">
+                <span style="font-size:1.75rem;">📊</span>
+                Аналитика посещений
+            </h2>
+
+            <div class="period-selector">
+                <label>📅 Период:</label>
+                <input type="date" id="date-from">
+                <label>до</label>
+                <input type="date" id="date-to">
+                <button class="btn-apply" onclick="applyPeriod()">Применить</button>
+                <button class="btn-apply" onclick="setQuickPeriod('today')">Сегодня</button>
+                <button class="btn-apply" onclick="setQuickPeriod('week')">Неделя</button>
+                <button class="btn-apply" onclick="setQuickPeriod('month')">Месяц</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-label">Визитов за период</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value" id="stat-unique">0</div>
+                    <div class="stat-label">Уникальных за период</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-value" id="stat-avg">0</div>
+                    <div class="stat-label">В среднем/день</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-value" id="stat-minutes">0</div>
+                    <div class="stat-label">Минут (общее время)</div>
+                </div>
+            </div>
+            <div class="stats-grid" style="margin-bottom:2rem;">
+                <div class="stat-card green">
+                    <div class="stat-value" id="stat-unique-all">0</div>
+                    <div class="stat-label">Всего уникальных посетителей</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-value" id="stat-total-all">0</div>
+                    <div class="stat-label">Всего визитов</div>
+                </div>
+            </div>
+
+            <h3 class="section-title" style="font-size: 1.25rem; margin-top: 2rem;">
+                📈 Статистика по дням
+            </h3>
+            <div id="daily-stats" style="max-height: 600px; overflow-y: auto;">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Загрузка...
+                </div>
+            </div>
+        </div>
+
+        <div id="section-clients" class="section">
+            <h2 class="section-title">
+                <span style="font-size:1.75rem;">👤</span>
+                База клиентов
+            </h2>
+
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterClients('all')" data-filter="all">
+                    Все <span class="filter-badge" id="count-all">0</span>
+                </button>
+                <button class="filter-btn" onclick="filterClients('visitors')" data-filter="visitors">
+                    👤 Посетители <span class="filter-badge" id="count-visitors">0</span>
+                </button>
+                <button class="filter-btn" onclick="filterClients('employees')" data-filter="employees">
+                    🔒 Сотрудники <span class="filter-badge" id="count-employees">0</span>
+                </button>
+            </div>
+
+            <div id="clients-table">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Загрузка клиентов...
+                </div>
+            </div>
+        </div>
+
+        <div id="section-calendar" class="section">
+            <h2 class="section-title">
+                <span style="font-size:1.75rem;">📅</span>
+                Календарь посещений
+            </h2>
+
+            <div class="period-selector">
+                <label>Месяц:</label>
+                <select id="calendar-month" onchange="loadCalendar()">
+                    <option value="0">Январь</option>
+                    <option value="1">Февраль</option>
+                    <option value="2">Март</option>
+                    <option value="3">Апрель</option>
+                    <option value="4">Май</option>
+                    <option value="5">Июнь</option>
+                    <option value="6">Июль</option>
+                    <option value="7">Август</option>
+                    <option value="8">Сентябрь</option>
+                    <option value="9">Октябрь</option>
+                    <option value="10">Ноябрь</option>
+                    <option value="11">Декабрь</option>
+                </select>
+                <select id="calendar-year" onchange="loadCalendar()">
+                    <option value="2024">2024</option>
+                    <option value="2025" selected>2025</option>
+                </select>
+            </div>
+
+            <div class="calendar-header">
+                <div class="calendar-header-day">Пн</div>
+                <div class="calendar-header-day">Вт</div>
+                <div class="calendar-header-day">Ср</div>
+                <div class="calendar-header-day">Чт</div>
+                <div class="calendar-header-day">Пт</div>
+                <div class="calendar-header-day">Сб</div>
+                <div class="calendar-header-day">Вс</div>
+            </div>
+
+            <div class="calendar-grid" id="calendar-grid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Загрузка календаря...
+                </div>
+            </div>
+        </div>
+
+        <div id="section-camera" class="section">
+            <h2 class="section-title">
+                <span style="font-size:1.75rem;">📹</span>
+                Онлайн-камера (IMOU)
+            </h2>
+            <div id="camera-block">
+                <img src="/video_feed" style="max-width:100%;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.08);background:#000;" alt="Live Camera Stream">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="client-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Профиль клиента</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-value" id="modal-visits-total">0</div>
+                    <div class="stat-label">Всего визитов</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value" id="modal-visits-month">0</div>
+                    <div class="stat-label">За месяц</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-value" id="modal-visits-week">0</div>
+                    <div class="stat-label">За неделю</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-value" id="modal-minutes-total">0</div>
+                    <div class="stat-label">Минут (всего)</div>
+                </div>
+            </div>
+
+            <h3 class="section-title" style="font-size: 1.125rem; margin-top: 2rem;">
+                📅 История визитов по дням
+            </h3>
+            <div class="visit-list" id="visit-list">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Загрузка истории...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="day-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="day-modal-title">Посещения за день</h2>
+                <button class="modal-close" onclick="closeDayModal()">✕</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-value" id="day-visitors">0</div>
+                    <div class="stat-label">Посетителей</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value" id="day-visits">0</div>
+                    <div class="stat-label">Визитов</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-value" id="day-minutes">0</div>
+                    <div class="stat-label">Минут</div>
+                </div>
+            </div>
+
+            <h3 class="section-title" style="font-size: 1.125rem; margin-top: 2rem;">
+                👥 Список посетителей
+            </h3>
+            <div id="day-visitors-list">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Загрузка...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:9100';
+        let allFacesData = [];
+        let currentFilter = 'all';
+
+        function init() {
+            initDates();
+            loadData();
+            setupWebSocket();
+            loadCalendar();
+            setInterval(loadData, 5000);
+        }
+
+        function initDates() {
+            const today = new Date();
+            const weekAgo = new Date(today);
+            weekAgo.setDate(weekAgo.getDate() - 7);
+           
+            document.getElementById('date-from').value = formatDateInput(weekAgo);
+            document.getElementById('date-to').value = formatDateInput(today);
+
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            document.getElementById('calendar-month').value = currentMonth;
+            document.getElementById('calendar-year').value = currentYear;
+        }
+
+        function formatDateInput(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function setupWebSocket() {
+            let ws;
+            function connect() {
+                ws = new WebSocket('ws://127.0.0.1:9100/ws/updates');
+                ws.onopen = () => console.log('✅ WebSocket connected');
+                ws.onmessage = (event) => {
+                    if (event.data === "update") {
+                        console.log('🔄 Reloading data...');
+                        loadData();
+                        loadCalendar();
+                    }
+                };
+                ws.onclose = () => {
+                    console.log('❌ WebSocket closed, reconnecting...');
+                    setTimeout(connect, 2000);
+                };
+                ws.onerror = (e) => {
+                    console.error('WebSocket error:', e);
+                    ws.close();
+                };
+            }
+            connect();
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch(`${API_BASE}/faces`);
+                const data = await response.json();
+                allFacesData = data.faces;
+               
+                const visitors = data.faces.filter(f => f.status !== 'employee');
+                const employees = data.faces.filter(f => f.status === 'employee');
+               
+                document.getElementById('count-all').textContent = data.faces.length;
+                document.getElementById('count-visitors').textContent = visitors.length;
+                document.getElementById('count-employees').textContent = employees.length;
+               
+                updateAnalytics();
+                renderClients();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+           
+            event.target.classList.add('active');
+            document.getElementById('section-' + tab).classList.add('active');
+           
+            if (tab === 'analytics') {
+                updateAnalytics();
+            } else if (tab === 'calendar') {
+                loadCalendar();
+            }
+        }
+
+        function setQuickPeriod(type) {
+            const today = new Date();
+            let from = new Date(today);
+           
+            switch(type) {
+                case 'today':
+                    from = new Date(today);
+                    break;
+                case 'week':
+                    from.setDate(from.getDate() - 7);
+                    break;
+                case 'month':
+                    from.setMonth(from.getMonth() - 1);
+                    break;
+            }
+           
+            document.getElementById('date-from').value = formatDateInput(from);
+            document.getElementById('date-to').value = formatDateInput(today);
+            applyPeriod();
+        }
+
+        function applyPeriod() {
+            updateAnalytics();
+        }
+
+        function updateAnalytics() {
+            const fromStr = document.getElementById('date-from').value;
+            const toStr = document.getElementById('date-to').value;
+           
+            if (!fromStr || !toStr) {
+                return;
+            }
+           
+            const fromDate = new Date(fromStr);
+            fromDate.setHours(0, 0, 0, 0);
+            const toDate = new Date(toStr);
+            toDate.setHours(23, 59, 59, 999);
+
+            const visitors = allFacesData.filter(f => f.status !== 'employee');
+
+            const dailyStats = {};
+            const uniqueVisitors = new Set();
+            let totalMinutes = 0;
+
+            visitors.forEach(face => {
+                const visits = (face.visits || []).map(ts => new Date(ts));
+                const visitsInPeriod = visits.filter(v => v >= fromDate && v <= toDate);
+
+                if (visitsInPeriod.length > 0) {
+                    uniqueVisitors.add(face.id);
+
+                    const totalFaceSeconds = (face.seconds_today || 0) + (face.seconds_week || 0) + (face.seconds_month || 0);
+                    const totalFaceVisits = visits.length;
+                    const periodSeconds = totalFaceVisits > 0 ? (totalFaceSeconds / totalFaceVisits) * visitsInPeriod.length : 0;
+                    const periodMinutes = periodSeconds / 60;
+                    totalMinutes += periodMinutes;
+
+                    visitsInPeriod.forEach(visitDate => {
+                        const dayKey = visitDate.toISOString().split('T')[0];
+
+                        if (!dailyStats[dayKey]) {
+                            dailyStats[dayKey] = {
+                                date: visitDate,
+                                visits: 0,
+                                uniqueVisitors: new Set(),
+                                minutes: 0
+                            };
+                        }
+
+                        dailyStats[dayKey].visits++;
+                        dailyStats[dayKey].uniqueVisitors.add(face.id);
+                        dailyStats[dayKey].minutes += periodMinutes / visitsInPeriod.length;
+                    });
+                }
+            });
+
+            const totalVisits = Object.values(dailyStats).reduce((sum, day) => sum + day.visits, 0);
+            const days = Math.max(1, Math.ceil((toDate - fromDate) / (1000 * 60 * 60 * 24)));
+            const avgPerDay = Math.round(totalVisits / days);
+
+            document.getElementById('stat-total').textContent = totalVisits;
+            document.getElementById('stat-unique').textContent = uniqueVisitors.size;
+            document.getElementById('stat-avg').textContent = avgPerDay;
+            document.getElementById('stat-minutes').textContent = Math.round(totalMinutes);
+
+            fetch(`${API_BASE}/analytics/total`)
+                .then(resp => resp.json())
+                .then(data => {
+                    document.getElementById('stat-unique-all').textContent = data.total_unique_visitors;
+                    document.getElementById('stat-total-all').textContent = data.total_visits;
+                })
+                .catch(() => {
+                    document.getElementById('stat-unique-all').textContent = '—';
+                    document.getElementById('stat-total-all').textContent = '—';
+                });
+
+            renderDailyStats(dailyStats);
+        }
+
+        function renderDailyStats(dailyStats) {
+            const container = document.getElementById('daily-stats');
+            const sortedDays = Object.values(dailyStats).sort((a, b) => b.date - a.date);
+
+            if (sortedDays.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>Нет данных за выбранный период</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>День недели</th>
+                            <th>Визитов</th>
+                            <th>Уникальных</th>
+                            <th>Минут</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            sortedDays.forEach(day => {
+                const dateStr = day.date.toLocaleDateString('ru-RU', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                const weekday = day.date.toLocaleDateString('ru-RU', { weekday: 'long' });
+
+                html += `
+                    <tr>
+                        <td><strong>${dateStr}</strong></td>
+                        <td>${weekday}</td>
+                        <td><strong>${day.visits}</strong></td>
+                        <td>${day.uniqueVisitors.size}</td>
+                        <td>${Math.round(day.minutes)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function filterClients(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filter);
+            });
+            renderClients();
+        }
+
+        function renderClients() {
+            const container = document.getElementById('clients-table');
+            let faces = allFacesData;
+           
+            if (currentFilter === 'visitors') {
+                faces = faces.filter(f => f.status !== 'employee');
+            } else if (currentFilter === 'employees') {
+                faces = faces.filter(f => f.status === 'employee');
+            }
+
+            if (faces.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>Нет данных</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Фото</th>
+                            <th>ID</th>
+                            <th>Статус</th>
+                            <th>Всего визитов</th>
+                            <th>За месяц</th>
+                            <th>За неделю</th>
+                            <th>Всего минут</th>
+                            <th>Последний визит</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            faces.forEach(face => {
+                const statusBadge = face.status === 'employee'
+                    ? '<span class="badge employee">🔒 Сотрудник</span>'
+                    : face.status === 'known'
+                    ? '<span class="badge known">✓ Известен</span>'
+                    : '<span class="badge new">🆕 Новый</span>';
+               
+                const photoCell = face.photo_base64 && face.photo_base64.length > 0
+                    ? `<img class="photo" src="data:image/jpeg;base64,${face.photo_base64}" alt="Фото">`
+                    : `<div class="photo-placeholder">👤</div>`;
+
+                const totalVisits = (face.visits || []).length;
+                const totalSeconds = (face.seconds_today || 0) + (face.seconds_week || 0) + (face.seconds_month || 0);
+                const totalMinutes = Math.round(totalSeconds / 60);
+
+                html += `
+                    <tr onclick="openClientModal(${face.id})" style="cursor: pointer;">
+                        <td>${photoCell}</td>
+                        <td><strong>#${face.id}</strong></td>
+                        <td>${statusBadge}</td>
+                        <td><strong>${totalVisits}</strong></td>
+                        <td>${face.visits_month || 0}</td>
+                        <td>${face.visits_week || 0}</td>
+                        <td>${totalMinutes} мин</td>
+                        <td>${formatDateTime(face.last_seen)}</td>
+                        <td onclick="event.stopPropagation()">
+                            <div class="actions-cell">
+                                ${face.status !== 'employee'
+                                    ? `<button class="btn btn-success btn-sm" onclick="markAsEmployee(${face.id})">🔒</button>`
+                                    : `<button class="btn btn-primary btn-sm" onclick="markAsVisitor(${face.id})">👤</button>`
+                                }
+                                <button class="btn btn-danger btn-sm" onclick="deleteFace(${face.id})">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function openClientModal(clientId) {
+            const client = allFacesData.find(f => f.id === clientId);
+            if (!client) return;
+
+            document.getElementById('modal-title').textContent = `Клиент #${client.id}`;
+
+            const visits = (client.visits || []).map(ts => new Date(ts)).sort((a, b) => b - a);
+            const now = new Date();
+            const weekAgo = new Date(now);
+            weekAgo.setDate(now.getDate() - 7);
+            const monthAgo = new Date(now);
+            monthAgo.setMonth(now.getMonth() - 1);
+
+            const visitsWeek = visits.filter(v => v >= weekAgo).length;
+            const visitsMonth = visits.filter(v => v >= monthAgo).length;
+            const totalSeconds = (client.seconds_today || 0) + (client.seconds_week || 0) + (client.seconds_month || 0);
+            const totalMinutes = Math.round(totalSeconds / 60);
+
+            document.getElementById('modal-visits-total').textContent = visits.length;
+            document.getElementById('modal-visits-month').textContent = visitsMonth;
+            document.getElementById('modal-visits-week').textContent = visitsWeek;
+            document.getElementById('modal-minutes-total').textContent = totalMinutes;
+
+            const visitsByDay = {};
+            visits.forEach(visitDate => {
+                const dayKey = visitDate.toISOString().split('T')[0];
+                if (!visitsByDay[dayKey]) {
+                    visitsByDay[dayKey] = {
+                        date: visitDate,
+                        count: 0,
+                        minutes: 0
+                    };
+                }
+                visitsByDay[dayKey].count++;
+                visitsByDay[dayKey].minutes = Math.round(totalMinutes / Object.keys(visitsByDay).length);
+            });
+
+            const sortedDays = Object.values(visitsByDay).sort((a, b) => b.date - a.date);
+
+            let html = '';
+            sortedDays.slice(0, 30).forEach(day => {
+                const dateStr = day.date.toLocaleDateString('ru-RU', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                const weekday = day.date.toLocaleDateString('ru-RU', { weekday: 'long' });
+
+                html += `
+                    <div class="visit-item">
+                        <div>
+                            <div class="visit-date">${dateStr}</div>
+                            <div class="visit-time">${weekday}</div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <span style="color: #64748b; font-size: 0.875rem;">${day.count} визитов</span>
+                            <span class="visit-duration">${day.minutes} мин</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (!html) {
+                html = `<div class="empty-state"><div class="empty-icon">📭</div><p>Нет визитов</p></div>`;
+            }
+
+            document.getElementById('visit-list').innerHTML = html;
+            document.getElementById('client-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('client-modal').classList.remove('active');
+        }
+
+        async function loadCalendar() {
+            const month = parseInt(document.getElementById('calendar-month').value);
+            const year = parseInt(document.getElementById('calendar-year').value);
+
+            const container = document.getElementById('calendar-grid');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Загрузка...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/calendar_stats?year=${year}&month=${month + 1}`);
+                const data = await response.json();
+
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const daysInMonth = lastDay.getDate();
+                const startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+
+                let html = '';
+
+                for (let i = 0; i < startDay; i++) {
+                    html += '<div></div>';
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayData = data.days[day];
+                    const visitors = dayData ? dayData.unique_visitors : 0;
+                    const hasVisits = visitors > 0;
+
+                    html += `
+                        <div class="calendar-day ${hasVisits ? 'has-visits' : ''}" onclick="openDayModal('${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}')">
+                            <div class="calendar-day-number">${day}</div>
+                            ${hasVisits ? `<div class="calendar-day-count">${visitors} чел.</div>` : ''}
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading calendar:', error);
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>Ошибка загрузки</p></div>';
+            }
+        }
+
+        async function openDayModal(dateStr) {
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const date = new Date(year, month - 1, day);
+            const dateStart = new Date(date);
+            dateStart.setHours(0, 0, 0, 0);
+            const dateEnd = new Date(date);
+            dateEnd.setHours(23, 59, 59, 999);
+
+            const dateFormatted = date.toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            document.getElementById('day-modal-title').textContent = `Посещения за ${dateFormatted}`;
+
+            const visitors = allFacesData.filter(f => f.status !== 'employee');
+            const dayVisitors = [];
+            let totalVisits = 0;
+            let totalMinutes = 0;
+
+            fetch(`${API_BASE}/calendar_stats?year=${year}&month=${month + 1}`)
+                .then(resp => resp.json())
+                .then(data => {
+                    const dayData = data.days[day];
+                    const totalSeconds = dayData ? dayData.total_seconds : 0;
+                    const totalMinutes = Math.round(totalSeconds / 60);
+                    const visitors = dayData ? dayData.unique_visitors : 0;
+                    const totalVisits = dayData ? dayData.total_sessions : 0;
+
+                    document.getElementById('day-visitors').textContent = visitors;
+                    document.getElementById('day-visits').textContent = totalVisits;
+                    document.getElementById('day-minutes').textContent = totalMinutes;
+                });
+
+            document.getElementById('day-visitors-list').innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>Нет детального списка посетителей</p></div>`;
+            document.getElementById('day-modal').classList.add('active');
+        }
+
+        function closeDayModal() {
+            document.getElementById('day-modal').classList.remove('active');
+        }
+
+        async function markAsEmployee(faceId) {
+            if (!confirm('⚠️ Пометить как сотрудника?\n\nЭтот человек не будет учитываться в статистике.')) {
+                return;
+            }
+           
+            try {
+                const response = await fetch(`${API_BASE}/faces/${faceId}/status?status=employee`, {
+                    method: 'POST'
+                });
+               
+                if (!response.ok) {
+                    alert('❌ Ошибка при обновлении статуса');
+                }
+            } catch (error) {
+                alert('❌ Ошибка: ' + error.message);
+            }
+        }
+       
+        async function markAsVisitor(faceId) {
+            try {
+                const response = await fetch(`${API_BASE}/faces/${faceId}/status?status=known`, {
+                    method: 'POST'
+                });
+               
+                if (!response.ok) {
+                    alert('❌ Ошибка при обновлении статуса');
+                }
+            } catch (error) {
+                alert('❌ Ошибка: ' + error.message);
+            }
+        }
+       
+        async function deleteFace(faceId) {
+            if (!confirm('🗑️ Удалить эту запись?\n\nДействие нельзя отменить!')) {
+                return;
+            }
+           
+            try {
+                const response = await fetch(`${API_BASE}/faces/${faceId}`, {
+                    method: 'DELETE'
+                });
+               
+                if (!response.ok) {
+                    alert('❌ Ошибка при удалении');
+                }
+            } catch (error) {
+                alert('❌ Ошибка: ' + error.message);
+            }
+        }
+
+        function formatDateTime(isoString) {
+            if (!isoString) return '—';
+            const date = new Date(isoString);
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+           
+            if (diff < 60) return 'только что';
+            if (diff < 3600) return `${Math.floor(diff / 60)} мин назад`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)} ч назад`;
+            if (diff < 172800) return 'вчера';
+           
+            return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        document.getElementById('client-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('day-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeDayModal();
+        });
+        console.log('🚀 Initializing admin panel...');
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
